@@ -35,9 +35,7 @@
 
   /* Pista de fondo: líneas de una cancha vistas desde arriba */
   .court-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .32;
-    background:
-      radial-gradient(1200px 600px at 75% -10%, rgba(139,108,255,.35), transparent 60%),
-      radial-gradient(800px 500px at 0% 100%, rgba(255,210,63,.08), transparent 60%); }
+ }
   .court-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* Cabecera */
@@ -69,7 +67,7 @@
 
   /* Hero */
   .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding: 80px 0 96px; }
-  .hero h1 { font: 800 clamp(38px, 5.4vw, 66px)/1.05 var(--display); margin: 0 0 22px; letter-spacing: -.5px; }
+  .hero h1 { font: 800 clamp(32px, 4.2vw, 52px)/1.1 var(--display); margin: 0 0 22px; letter-spacing: -.5px; }
   .hero p.lead { color: var(--muted); font-size: 19px; max-width: 34em; margin: 0 0 30px; }
   .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
   .hint { margin-top: 26px; color: var(--muted); font-size: 15px; }
@@ -129,8 +127,8 @@
   .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .game { position: relative; text-align: left; padding: 22px 20px 20px; border-radius: 16px; background: var(--surface);
     border: 2px solid var(--line); color: var(--text); font: inherit; cursor: pointer; overflow: hidden;
-    transition: border-color .2s, transform .2s; }
-  .game:hover { transform: translateY(-3px); border-color: var(--violet); }
+    transition: border-color .2s; }
+  .game:hover { border-color: var(--violet); }
   .game .sport { font-size: 14px; color: var(--muted); }
   .game h3 { font: 700 18px/1.25 var(--display); margin: 6px 0 14px; }
   .game .count { font-size: 14px; color: var(--court); font-weight: 600; }
@@ -162,9 +160,7 @@
     background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2314123d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
   .plan li.no::before { background: #3a3680 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 5l6 6M11 5l-6 6' fill='none' stroke='%23a7a9d6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
   .plan li.no { color: var(--muted); }
-  .plan.best { background: linear-gradient(180deg, #2a2470, var(--surface)); border-color: var(--court); position: relative; }
-  .plan.best .badge { position: absolute; top: -14px; left: 26px; background: var(--court); color: var(--night); font-weight: 700;
-    font-size: 13px; padding: 4px 12px; border-radius: 99px; }
+  .plan.best { border-color: var(--court); }
   .pay-note { margin-top: 22px; color: var(--muted); font-size: 15px; }
 
   /* FAQ */
@@ -180,12 +176,6 @@
   details p { color: var(--muted); margin: 0 0 22px; max-width: 40em; }
   details p b { color: var(--text); }
 
-  /* Discord */
-  .join { text-align: center; padding: 70px 30px; border-radius: 28px; background: var(--violet);
-    background-image: radial-gradient(600px 300px at 50% 0%, rgba(255,255,255,.18), transparent 70%); }
-  .join h2 { color: #fff; }
-  .join p { color: rgba(255,255,255,.85); margin: 0 auto 30px; max-width: 30em; }
-  .join .btn.primary { font-size: 17px; padding: 15px 30px; }
 
   footer { padding: 40px 0 50px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
@@ -242,13 +232,13 @@
 <main id="top">
   <div class="wrap hero">
     <div>
-      <h1>One script for every court you play on.</h1>
-      <p class="lead">Run Henikem Hub once. It detects your game and opens the right menu, with perfect hits, auto receive, smart spikes and infinite stamina.</p>
+      <h1>Scripts for Roblox volleyball, football and badminton.</h1>
+      <p class="lead">Run Henikem Hub in Spiked, Beyond Volleyball League, LOCKED:2 or untitled badminton game. It checks which game you are in and opens that game's menu.</p>
       <div class="ctas">
         <a class="btn primary" href="#pricing">Get Premium</a>
         <a class="btn" href="https://jnkie.com/get-key/henikemhub" target="_blank" rel="noopener">Get a free key</a>
       </div>
-      <p class="hint">Try it: press <button class="key" id="kbtn" type="button" aria-controls="menu" aria-label="Press K to open or close the menu">K</button> to open or close the menu, just like in game.</p>
+      <p class="hint">Try it: press <button class="key" id="kbtn" type="button" aria-controls="menu" aria-label="Press K to open or close the menu">K</button> to open or close this menu. The script uses the same key in game.</p>
     </div>
 
     <div class="menu-stage">
@@ -283,7 +273,7 @@
   <section id="games">
     <div class="wrap">
       <h2>Supported games</h2>
-      <p class="sub">The hub picks the game for you. Select one to see its menu above.</p>
+      <p class="sub">Click a game to see its features in the menu at the top.</p>
       <div class="games" id="gameCards"></div>
       <p class="soon-row">In development: <b>Project Slayers 2</b>, <b>Ragdoll Soccer</b> and <b>CVR: Retro</b>.</p>
     </div>
@@ -291,8 +281,8 @@
 
   <section id="how">
     <div class="wrap">
-      <h2>From zero to playing in a minute</h2>
-      <p class="sub">Everything runs through our Discord, so your key is always tied to you.</p>
+      <h2>How to get the script</h2>
+      <p class="sub">Keys and the script are handed out in our Discord.</p>
       <ol class="steps">
         <li><h3>Join the Discord</h3><p>Open our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">server</a> and go to the get-script channel.</p></li>
         <li><h3>Get your key</h3><p>Free: finish a short ad link. Premium: buy it here and the key arrives right after you pay.</p></li>
@@ -304,8 +294,8 @@
 
   <section id="pricing">
     <div class="wrap">
-      <h2>Pick your plan</h2>
-      <p class="sub">Start free. Go Premium for every feature, no ads and no daily key.</p>
+      <h2>Pricing</h2>
+      <p class="sub">Free needs a new key every day and leaves the auto features locked. Premium unlocks everything.</p>
       <div class="billing">
         <div class="plan">
           <h3>Free</h3>
@@ -320,7 +310,6 @@
           <a class="btn" href="https://jnkie.com/get-key/henikemhub" target="_blank" rel="noopener">Get free key</a>
         </div>
         <div class="plan best">
-          <span class="badge">Most picked</span>
           <h3>Monthly</h3>
           <div class="price">€10</div>
           <div class="per">per month</div>
@@ -339,41 +328,32 @@
           <ul>
             <li>Everything in Monthly</li>
             <li>Every game we add later</li>
-            <li>Costs less than 3 months</li>
+            <li>Costs less than 3 months of Monthly</li>
           </ul>
           <a class="btn" href="https://henikemhub.sell.app/product/premium-lifetime" target="_blank" rel="noopener">Buy lifetime</a>
         </div>
       </div>
-      <p class="pay-note">Secure checkout with PayPal on Sell.app. Your key is shown and emailed right after payment.</p>
+      <p class="pay-note">You pay with PayPal on Sell.app and get the key right after paying.</p>
     </div>
   </section>
 
   <section id="faq">
     <div class="wrap faq">
-      <h2>Questions</h2>
-      <details><summary>Which executors work?</summary><div class="answer"><p>Any executor that runs standard Roblox scripts. <b>Heads up:</b> Solara and Xeno are free and popular, but limited. Some features may not work or may feel unstable on them.</p></div></details>
-      <details><summary>What is the difference between Free and Premium?</summary><div class="answer"><p>Free unlocks the basic features of every game. Premium unlocks everything, including all auto features, with no ad link and no daily key. Use the menu at the top of this page to compare game by game.</p></div></details>
-      <details><summary>Can I get banned?</summary><div class="answer"><p>Using scripts goes against Roblox's Terms of Use and any account can be banned. Use an alt account to stay safe. We are not responsible for bans.</p></div></details>
+      <h2>FAQ</h2>
+      <details><summary>Which executors work?</summary><div class="answer"><p>Any executor that runs standard Roblox scripts. Solara and Xeno are limited, so some features may not work or may be unstable on them.</p></div></details>
+      <details><summary>What is the difference between Free and Premium?</summary><div class="answer"><p>Free has the basic features of every game. Premium adds the auto features and skips the ad link and the daily key. The menu at the top shows the difference for each game.</p></div></details>
+      <details><summary>Can I get banned?</summary><div class="answer"><p>Scripts break Roblox's Terms of Use, so any account can be banned. Use an alt account. We are not responsible for bans.</p></div></details>
       <details><summary>Can I share my key?</summary><div class="answer"><p>No. Each key is tied to your Discord account, and shared keys are reset.</p></div></details>
-      <details><summary>Can I get a refund?</summary><div class="answer"><p>Keys are delivered instantly, so sales are final. If something does not work, open a ticket on Discord and we will help.</p></div></details>
+      <details><summary>Can I get a refund?</summary><div class="answer"><p>No. Keys are delivered right away, so sales are final. If something does not work, open a ticket on Discord.</p></div></details>
       <details><summary>Where do I get help?</summary><div class="answer"><p>Join our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord</a> and open a ticket.</p></div></details>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <div class="join">
-        <h2>Your next match starts in the Discord</h2>
-        <p>Get your key, the script, updates and support, all in one server.</p>
-        <a class="btn primary" href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Join the Discord</a>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Henikem Hub</span>
+    <span>© 2026 Henikem Hub. Support on <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord</a>.</span>
     <span>Not affiliated with Roblox Corporation or the developers of any game listed.</span>
   </div>
 </footer>
