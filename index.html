@@ -3,216 +3,479 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Henikem Hub — Script hub for sports games</title>
-<meta name="description" content="Henikem Hub: one script that detects your game and loads its hub. Auto hit, auto receive, auto spike, stamina and more.">
+<title>Henikem Hub: script hub for Roblox sports games</title>
+<meta name="description" content="Henikem Hub: one script that detects your game and loads its hub. Spiked, Beyond Volleyball League, LOCKED:2 and untitled badminton game.">
+<meta name="theme-color" content="#14123d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* BORRADOR v1 (2026-12-02). Precios decididos por el usuario: 10 €/mes y 24 € para siempre. Flujo: compra en la web -> clave Premium de JNKIE sin dueño -> canal redeem del Discord -> el bot manda el script por privado. Pagos: Sell.app (henikemhub.sell.app), PayPal. */
+  /* v2 (2026-12-02). Precios: 10 €/mes y 24 € para siempre. Pagos: Sell.app (henikemhub.sell.app), PayPal.
+     Copia en GitHub Pages (star18tv-design/henikemhub) por los bloqueos de LaLiga a Cloudflare.
+     Idea central: el menú de la hub funciona en la web; la tecla K lo abre y lo cierra, como en el juego. */
   :root {
-    --bg: #0b0b10; --panel: #14141c; --line: #262633; --text: #e8e8f0; --muted: #9a9ab0;
-    --accent: #7c5cff; --accent2: #b59cff; --ok: #3ddc97;
+    --night: #14123d;     /* fondo: pabellón de noche */
+    --deep: #0d0b2b;      /* zonas hundidas */
+    --surface: #1f1c55;   /* ventanas y paneles */
+    --line: #322e78;
+    --text: #eef0ff;
+    --muted: #a7a9d6;
+    --violet: #8b6cff;    /* marca */
+    --court: #ffd23f;     /* líneas de pista: teclas y acentos */
+    --ok: #4be3a4;
+    --display: "Unbounded", system-ui, sans-serif;
+    --body: "Figtree", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--night); color: var(--text); font: 17px/1.6 var(--body); overflow-x: hidden; }
   a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-  header { position: sticky; top: 0; z-index: 10; background: rgba(11,11,16,.85);
-    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-  .logo { font-weight: 800; letter-spacing: .5px; text-decoration: none; }
-  .logo span { color: var(--accent2); }
-  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  :focus-visible { outline: 3px solid var(--court); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* Pista de fondo: líneas de una cancha vistas desde arriba */
+  .court-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .32;
+    background:
+      radial-gradient(1200px 600px at 75% -10%, rgba(139,108,255,.35), transparent 60%),
+      radial-gradient(800px 500px at 0% 100%, rgba(255,210,63,.08), transparent 60%); }
+  .court-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Cabecera */
+  header { position: sticky; top: 0; z-index: 20; background: rgba(20,18,61,.78); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(50,46,120,.6); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font: 800 18px var(--display); text-decoration: none; letter-spacing: .5px; display: flex; align-items: center; gap: 10px; }
+  .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--violet); display: grid; place-items: center;
+    font-size: 14px; color: var(--night); box-shadow: 0 0 0 2px var(--court) inset; }
+  nav { display: flex; align-items: center; gap: 26px; }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 15px; }
   nav a:hover { color: var(--text); }
-  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700;
-    text-decoration: none; border: 1px solid var(--line); transition: transform .15s, background .15s; }
-  .btn:hover { transform: translateY(-1px); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primary:hover { background: #6a48ff; }
-  .hero { padding: 90px 0 70px; text-align: center; }
-  .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0 0 18px; }
-  .hero h1 em { font-style: normal; color: var(--accent2); }
-  .hero p { color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 auto 30px; }
-  .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .pill { display: inline-block; font-size: 13px; color: var(--accent2); border: 1px solid var(--line);
-    border-radius: 999px; padding: 4px 12px; margin-bottom: 18px; }
-  section { padding: 60px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 30px; margin: 0 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 30px; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
-  .card h3 { margin: 0 0 4px; font-size: 19px; }
-  .card .tag { font-size: 12px; color: var(--muted); }
-  .card ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
-  .card li { margin: 3px 0; }
-  .soon { opacity: .6; }
-  .steps { counter-reset: s; }
-  .steps .card::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center;
-    width: 30px; height: 30px; border-radius: 50%; background: var(--accent); font-weight: 800; margin-bottom: 10px; }
-  pre { background: #0f0f16; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto;
-    color: var(--accent2); font-size: 14px; }
-  .price { font-size: 34px; font-weight: 800; margin: 8px 0; }
-  .price small { font-size: 15px; color: var(--muted); font-weight: 400; }
-  .plan.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .plan ul { list-style: none; padding: 0; }
-  .plan li::before { content: "✓ "; color: var(--ok); }
-  .plan .btn { width: 100%; text-align: center; margin-top: 14px; }
-  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
-  summary { cursor: pointer; font-weight: 700; }
-  details p { color: var(--muted); margin: 10px 0 0; }
-  footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted); font-size: 14px; }
-  @media (max-width: 640px) { nav a:not(.btn) { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border-radius: 12px;
+    font: 700 16px var(--body); text-decoration: none; border: 2px solid var(--line); background: transparent; color: var(--text);
+    cursor: pointer; transition: transform .15s ease, background-color .15s ease, border-color .15s ease; }
+  .btn:hover { border-color: var(--violet); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--court); border-color: var(--court); color: var(--night); }
+  .btn.primary:hover { background: #ffe07a; border-color: #ffe07a; }
+  .btn.small { padding: 8px 16px; font-size: 15px; border-radius: 10px; }
+
+  /* Tecla K */
+  .key { display: inline-grid; place-items: center; min-width: 1.9em; height: 1.9em; padding: 0 .4em; border-radius: .35em;
+    background: var(--court); color: var(--night); font: 800 .8em var(--display);
+    box-shadow: 0 .22em 0 #b8921a; transform: translateY(-.1em); vertical-align: middle; }
+  button.key { border: 0; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+  button.key:active, .key.pressed { transform: translateY(.08em); box-shadow: 0 .04em 0 #b8921a; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; padding: 80px 0 96px; }
+  .hero h1 { font: 800 clamp(38px, 5.4vw, 66px)/1.05 var(--display); margin: 0 0 22px; letter-spacing: -.5px; }
+  .hero p.lead { color: var(--muted); font-size: 19px; max-width: 34em; margin: 0 0 30px; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hint { margin-top: 26px; color: var(--muted); font-size: 15px; }
+
+  /* Ventana del menú (la parte interactiva) */
+  .menu-stage { position: relative; min-height: 460px; }
+  .menu { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(5,4,25,.6), 0 0 0 1px rgba(139,108,255,.25);
+    transform-origin: 50% 0; transition: opacity .28s ease, transform .32s cubic-bezier(.2,.9,.3,1.2); }
+  .menu.closed { opacity: 0; transform: scale(.92) translateY(10px); pointer-events: none; }
+  .menu-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--deep);
+    border-bottom: 1px solid var(--line); font: 700 14px var(--display); }
+  .menu-bar .game-name { color: var(--muted); font: 500 13px var(--body); }
+  .tabs { display: flex; gap: 4px; padding: 10px 10px 0; background: var(--deep); overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; padding: 9px 14px; border: 0; border-radius: 10px 10px 0 0; background: transparent; color: var(--muted);
+    font: 600 14px var(--body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--surface); color: var(--text); }
+  .menu-body { padding: 18px; }
+  .tier { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .tier-label { font-size: 14px; color: var(--muted); }
+  .seg { display: inline-flex; background: var(--deep); border-radius: 10px; padding: 3px; border: 1px solid var(--line); }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: 700 14px var(--body); padding: 7px 14px;
+    border-radius: 8px; cursor: pointer; transition: background-color .2s, color .2s; }
+  .seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+  .seg button[data-tier="premium"][aria-pressed="true"] { background: var(--court); color: var(--night); }
+  .features { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .feat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 10px;
+    background: rgba(13,11,43,.55); border: 1px solid transparent; transition: opacity .25s, border-color .25s; }
+  .feat:hover { border-color: var(--line); }
+  .feat .name { font-weight: 600; font-size: 15px; }
+  .feat .lock { font-size: 12px; font-weight: 700; color: var(--court); margin-left: 8px; }
+  .feat.locked { opacity: .45; }
+  .toggle { position: relative; width: 44px; height: 24px; flex: none; border-radius: 99px; border: 0; background: #3a3680; cursor: pointer;
+    transition: background-color .2s; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+  .toggle[aria-checked="true"] { background: var(--ok); }
+  .toggle[aria-checked="true"]::after { transform: translateX(20px); }
+  .toggle:disabled { cursor: not-allowed; }
+  .menu-foot { display: flex; justify-content: space-between; padding: 10px 18px; font-size: 13px; color: var(--muted);
+    border-top: 1px solid var(--line); background: var(--deep); }
+  .closed-note { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--muted);
+    border: 2px dashed var(--line); border-radius: 16px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .menu.closed + .closed-note { opacity: 1; pointer-events: auto; }
+  .closed-note p { margin: 0 0 14px; font-size: 18px; }
+  .toast { position: absolute; left: 50%; bottom: -18px; transform: translate(-50%, 8px); background: var(--court); color: var(--night);
+    font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; opacity: 0; transition: opacity .2s, transform .2s;
+    pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Secciones */
+  section { padding: 96px 0; }
+  h2 { font: 800 clamp(28px, 3.6vw, 42px)/1.15 var(--display); margin: 0 0 12px; letter-spacing: -.3px; }
+  .sub { color: var(--muted); margin: 0 0 44px; max-width: 36em; }
+
+  /* Juegos: una fila tipo marcador */
+  .games { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .game { position: relative; text-align: left; padding: 22px 20px 20px; border-radius: 16px; background: var(--surface);
+    border: 2px solid var(--line); color: var(--text); font: inherit; cursor: pointer; overflow: hidden;
+    transition: border-color .2s, transform .2s; }
+  .game:hover { transform: translateY(-3px); border-color: var(--violet); }
+  .game .sport { font-size: 14px; color: var(--muted); }
+  .game h3 { font: 700 18px/1.25 var(--display); margin: 6px 0 14px; }
+  .game .count { font-size: 14px; color: var(--court); font-weight: 600; }
+  .game svg.court { position: absolute; right: -18px; bottom: -18px; width: 110px; height: 110px; opacity: .18; }
+  .soon-row { margin-top: 18px; color: var(--muted); font-size: 15px; }
+  .soon-row b { color: var(--text); font-weight: 600; }
+
+  /* Pasos: sí es una secuencia, así que van numerados */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: step;
+    position: relative; }
+  .steps::before { content: ""; position: absolute; top: 22px; left: 22px; right: 22px; height: 2px;
+    background: repeating-linear-gradient(90deg, var(--court) 0 10px, transparent 10px 18px); opacity: .5; }
+  .steps li { position: relative; padding-right: 24px; counter-increment: step; }
+  .steps li::before { content: counter(step); position: relative; display: grid; place-items: center; width: 46px; height: 46px;
+    border-radius: 50%; background: var(--night); border: 2px solid var(--court); color: var(--court);
+    font: 800 18px var(--display); margin-bottom: 18px; }
+  .steps h3 { font: 700 18px var(--display); margin: 0 0 6px; }
+  .steps p { margin: 0; color: var(--muted); font-size: 16px; }
+
+  /* Precios */
+  .billing { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; padding: 30px 26px; border-radius: 20px; background: var(--surface); border: 2px solid var(--line); }
+  .plan h3 { font: 700 20px var(--display); margin: 0; }
+  .plan .price { font: 800 46px/1 var(--display); margin: 18px 0 4px; }
+  .plan .per { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 9px; flex: 1; }
+  .plan li { padding-left: 28px; position: relative; }
+  .plan li::before { content: ""; position: absolute; left: 0; top: .35em; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2314123d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .plan li.no::before { background: #3a3680 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 5l6 6M11 5l-6 6' fill='none' stroke='%23a7a9d6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .plan li.no { color: var(--muted); }
+  .plan.best { background: linear-gradient(180deg, #2a2470, var(--surface)); border-color: var(--court); position: relative; }
+  .plan.best .badge { position: absolute; top: -14px; left: 26px; background: var(--court); color: var(--night); font-weight: 700;
+    font-size: 13px; padding: 4px 12px; border-radius: 99px; }
+  .pay-note { margin-top: 22px; color: var(--muted); font-size: 15px; }
+
+  /* FAQ */
+  .faq { max-width: 780px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font: 600 18px var(--body); position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 12px; height: 12px; margin-top: -8px;
+    border-right: 2.5px solid var(--court); border-bottom: 2.5px solid var(--court); transform: rotate(45deg);
+    transition: transform .25s ease, margin-top .25s ease; }
+  details[open] summary::after { transform: rotate(225deg); margin-top: -2px; }
+  details .answer { overflow: hidden; }
+  details p { color: var(--muted); margin: 0 0 22px; max-width: 40em; }
+  details p b { color: var(--text); }
+
+  /* Discord */
+  .join { text-align: center; padding: 70px 30px; border-radius: 28px; background: var(--violet);
+    background-image: radial-gradient(600px 300px at 50% 0%, rgba(255,255,255,.18), transparent 70%); }
+  .join h2 { color: #fff; }
+  .join p { color: rgba(255,255,255,.85); margin: 0 auto 30px; max-width: 30em; }
+  .join .btn.primary { font-size: 17px; padding: 15px 30px; }
+
+  footer { padding: 40px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  /* Entrada al cargar: un solo momento (la ventana se abre como al pulsar K) */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu.intro { animation: open .6s .35s cubic-bezier(.2,.9,.3,1.15) both; }
+    @keyframes open { from { opacity: 0; transform: scale(.9) translateY(16px); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; padding: 56px 0 70px; gap: 40px; }
+    .games { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+    .steps::before { display: none; }
+    .billing { grid-template-columns: 1fr; max-width: 460px; }
+  }
+  @media (max-width: 640px) {
+    nav a:not(.btn) { display: none; }
+    section { padding: 70px 0; }
+    .games, .steps { grid-template-columns: 1fr; }
+    .menu-stage { min-height: 0; }
+  }
 </style>
 </head>
 <body>
 
+<div class="court-bg" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#3b368a" stroke-width="2">
+    <rect x="160" y="120" width="1120" height="660" rx="4"/>
+    <line x1="720" y1="120" x2="720" y2="780"/>
+    <line x1="533" y1="120" x2="533" y2="780"/>
+    <line x1="907" y1="120" x2="907" y2="780"/>
+    <circle cx="720" cy="450" r="90"/>
+  </svg>
+</div>
+
 <header>
   <div class="wrap">
-    <a class="logo" href="#">HENIKEM <span>HUB</span></a>
-    <nav>
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true">H</span>Henikem Hub</a>
+    <nav aria-label="Main">
       <a href="#games">Games</a>
       <a href="#how">How to use</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
-      <a class="btn" target="_blank" rel="noopener" href="https://discord.gg/qS8aygvYMb" style="margin-left:22px;padding:8px 16px">Discord</a>
+      <a class="btn small" target="_blank" rel="noopener" href="https://discord.gg/qS8aygvYMb">Discord</a>
     </nav>
   </div>
 </header>
 
-<main>
-  <div class="hero wrap">
-    <div class="pill">4 games supported · more coming</div>
-    <h1>One script.<br><em>Every game it supports.</em></h1>
-    <p>Run Henikem Hub once: it detects the game you are in and loads the right hub. Perfect hits, auto receive, smart spikes, infinite stamina and more.</p>
-    <div class="ctas">
-      <a class="btn primary" href="#pricing">Get Premium</a>
-      <a class="btn" href="https://jnkie.com/get-key/henikemhub">Get a free key</a>
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>One script for every court you play on.</h1>
+      <p class="lead">Run Henikem Hub once. It detects your game and opens the right menu, with perfect hits, auto receive, smart spikes and infinite stamina.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#pricing">Get Premium</a>
+        <a class="btn" href="https://jnkie.com/get-key/henikemhub" target="_blank" rel="noopener">Get a free key</a>
+      </div>
+      <p class="hint">Try it: press <button class="key" id="kbtn" type="button" aria-controls="menu" aria-label="Press K to open or close the menu">K</button> to open or close the menu, just like in game.</p>
+    </div>
+
+    <div class="menu-stage">
+      <div class="menu intro" id="menu" role="region" aria-label="Henikem Hub menu preview">
+        <div class="menu-bar">
+          <span>Henikem Hub</span>
+          <span class="game-name" id="gameName">Spiked</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Games" id="tabs"></div>
+        <div class="menu-body">
+          <div class="tier">
+            <span class="tier-label" id="tierLabel">Showing what Free unlocks</span>
+            <div class="seg" role="group" aria-label="Plan">
+              <button type="button" data-tier="free" aria-pressed="true">Free</button>
+              <button type="button" data-tier="premium" aria-pressed="false">Premium</button>
+            </div>
+          </div>
+          <ul class="features" id="features"></ul>
+        </div>
+        <div class="menu-foot"><span id="sportName">Volleyball</span><span>Menu key: K</span></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+      <div class="closed-note">
+        <div>
+          <p>Menu closed.</p>
+          <button class="btn" type="button" id="reopen">Press K to open it</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <section id="games">
     <div class="wrap">
       <h2>Supported games</h2>
-      <p class="sub">The hub picks the game for you. Press <b>K</b> to open or close the menu.</p>
-      <div class="grid">
-        <div class="card">
-          <h3>Spiked</h3><div class="tag">Volleyball</div>
-          <ul>
-            <li>Auto Spike: aims at the open gap, avoids blocks</li>
-            <li>Auto Precision and max jump</li>
-            <li>Auto Block and Auto Dive</li>
-            <li>Free camera in the air</li>
-            <li>Infinite stamina</li>
-            <li>Auto Spin (weapons, height, flow)</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Beyond Volleyball League</h3><div class="tag">Volleyball</div>
-          <ul>
-            <li>Spike lines: see where every spike lands</li>
-            <li>Auto receive with centered touch</li>
-            <li>Smart auto dive</li>
-            <li>Zones and minimap</li>
-            <li>PowerSpy, auto spike and auto glide</li>
-            <li>Infinite stamina and hitbox view</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>LOCKED:2</h3><div class="tag">Football</div>
-          <ul>
-            <li>Ball prediction</li>
-            <li>Auto lift and auto flick</li>
-            <li>Auto steal and auto tackle</li>
-            <li>Auto goalkeeper</li>
-            <li>Infinite stamina</li>
-            <li>Auto Spin</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>untitled badminton game</h3><div class="tag">Badminton</div>
-          <ul>
-            <li>Auto perfect hit with safe power</li>
-            <li>Auto move to the shuttle</li>
-            <li>Jump smash on high shuttles</li>
-            <li>Auto aim away from the opponent</li>
-            <li>Human-like movement and camera</li>
-            <li>Infinite stamina</li>
-          </ul>
-        </div>
-        <div class="card soon">
-          <h3>Coming soon</h3><div class="tag">In development</div>
-          <ul>
-            <li>Project Slayers 2</li>
-            <li>Ragdoll Soccer</li>
-            <li>CVR: Retro</li>
-          </ul>
-        </div>
-      </div>
+      <p class="sub">The hub picks the game for you. Select one to see its menu above.</p>
+      <div class="games" id="gameCards"></div>
+      <p class="soon-row">In development: <b>Project Slayers 2</b>, <b>Ragdoll Soccer</b> and <b>CVR: Retro</b>.</p>
     </div>
   </section>
 
   <section id="how">
     <div class="wrap">
-      <h2>How to use</h2>
-      <p class="sub">About a minute to start playing.</p>
-      <div class="grid steps">
-        <div class="card"><h3>Join the Discord</h3><p class="tag">Everything runs through our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord server</a>.</p></div>
-        <div class="card"><h3>Get your key</h3><p class="tag">Free: complete a short ad link. Premium: buy it here and your key arrives right after paying.</p></div>
-        <div class="card"><h3>Redeem it</h3><p class="tag">Use <b>redeem key</b> in the redeem channel. The bot sends you the script in a private message.</p></div>
-        <div class="card"><h3>Run it and press K</h3><p class="tag">Paste the script into your executor inside a supported game. K opens the menu.</p></div>
-      </div>
+      <h2>From zero to playing in a minute</h2>
+      <p class="sub">Everything runs through our Discord, so your key is always tied to you.</p>
+      <ol class="steps">
+        <li><h3>Join the Discord</h3><p>Open our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">server</a> and go to the get-script channel.</p></li>
+        <li><h3>Get your key</h3><p>Free: finish a short ad link. Premium: buy it here and the key arrives right after you pay.</p></li>
+        <li><h3>Redeem it</h3><p>Press Redeem Key in the panel. The bot sends you the script in a private message.</p></li>
+        <li><h3>Run it and press K</h3><p>Paste the script into your executor inside a supported game. K opens the menu.</p></li>
+      </ol>
     </div>
   </section>
 
   <section id="pricing">
     <div class="wrap">
-      <h2>Pricing</h2>
-      <p class="sub">Start free. Go Premium for every feature and no ads.</p>
-      <div class="grid">
-        <div class="card plan">
+      <h2>Pick your plan</h2>
+      <p class="sub">Start free. Go Premium for every feature, no ads and no daily key.</p>
+      <div class="billing">
+        <div class="plan">
           <h3>Free</h3>
           <div class="price">€0</div>
+          <div class="per">new key every 24 hours</div>
           <ul>
-            <li>Key through an ad link</li>
-            <li>Key lasts 24 hours</li>
             <li>Basic features in every game</li>
-            <li>Auto features locked</li>
+            <li>Key through a short ad link</li>
+            <li class="no">Auto features</li>
+            <li class="no">Premium role on Discord</li>
           </ul>
-          <a class="btn" href="https://jnkie.com/get-key/henikemhub">Get free key</a>
+          <a class="btn" href="https://jnkie.com/get-key/henikemhub" target="_blank" rel="noopener">Get free key</a>
         </div>
-        <div class="card plan best">
+        <div class="plan best">
+          <span class="badge">Most picked</span>
           <h3>Monthly</h3>
-          <div class="price">€10 <small>/ month</small></div>
-          <ul><li>Every feature, every game</li><li>No ads, no daily key</li><li>Premium role on Discord</li><li>Updates included</li></ul>
+          <div class="price">€10</div>
+          <div class="per">per month</div>
+          <ul>
+            <li>Every feature in every game</li>
+            <li>No ads, no daily key</li>
+            <li>Premium role on Discord</li>
+            <li>Updates included</li>
+          </ul>
           <a class="btn primary" href="https://henikemhub.sell.app/product/premium-monthly" target="_blank" rel="noopener">Buy monthly</a>
         </div>
-        <div class="card plan">
+        <div class="plan">
           <h3>Lifetime</h3>
-          <div class="price">€24 <small>once</small></div>
-          <ul><li>Everything in Monthly</li><li>Every future game</li><li>Pay once, keep it forever</li></ul>
+          <div class="price">€24</div>
+          <div class="per">pay once, keep it forever</div>
+          <ul>
+            <li>Everything in Monthly</li>
+            <li>Every game we add later</li>
+            <li>Costs less than 3 months</li>
+          </ul>
           <a class="btn" href="https://henikemhub.sell.app/product/premium-lifetime" target="_blank" rel="noopener">Buy lifetime</a>
         </div>
       </div>
+      <p class="pay-note">Secure checkout with PayPal on Sell.app. Your key is shown and emailed right after payment.</p>
     </div>
   </section>
 
   <section id="faq">
+    <div class="wrap faq">
+      <h2>Questions</h2>
+      <details><summary>Which executors work?</summary><div class="answer"><p>Any executor that runs standard Roblox scripts. <b>Heads up:</b> Solara and Xeno are free and popular, but limited. Some features may not work or may feel unstable on them.</p></div></details>
+      <details><summary>What is the difference between Free and Premium?</summary><div class="answer"><p>Free unlocks the basic features of every game. Premium unlocks everything, including all auto features, with no ad link and no daily key. Use the menu at the top of this page to compare game by game.</p></div></details>
+      <details><summary>Can I get banned?</summary><div class="answer"><p>Using scripts goes against Roblox's Terms of Use and any account can be banned. Use an alt account to stay safe. We are not responsible for bans.</p></div></details>
+      <details><summary>Can I share my key?</summary><div class="answer"><p>No. Each key is tied to your Discord account, and shared keys are reset.</p></div></details>
+      <details><summary>Can I get a refund?</summary><div class="answer"><p>Keys are delivered instantly, so sales are final. If something does not work, open a ticket on Discord and we will help.</p></div></details>
+      <details><summary>Where do I get help?</summary><div class="answer"><p>Join our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord</a> and open a ticket.</p></div></details>
+    </div>
+  </section>
+
+  <section>
     <div class="wrap">
-      <h2>FAQ</h2>
-      <details><summary>Which executors work?</summary><p>Henikem Hub works on any executor that can run standard Roblox scripts. <b>Warning:</b> Solara and Xeno are free and popular, but they are limited: some features may not work or may feel unstable on them.</p></details>
-      <details><summary>What do I get with Free vs Premium?</summary><p>Free unlocks the basic features of every game. Premium unlocks everything, including all auto features, with no ad link and no daily key.</p></details>
-      <details><summary>Can I get banned?</summary><p>Using scripts goes against Roblox's Terms of Use and any account can be banned. Use an alt account if you want to be safe. We are not responsible for bans.</p></details>
-      <details><summary>Can I share my key?</summary><p>No. Each key is tied to your Discord account; shared keys are reset.</p></details>
-      <details><summary>Refunds?</summary><p>Digital keys are delivered instantly, so sales are final. If something does not work, open a ticket on Discord.</p></details>
-      <details><summary>How do I get help?</summary><p>Join our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord</a> and open a ticket.</p></details>
+      <div class="join">
+        <h2>Your next match starts in the Discord</h2>
+        <p>Get your key, the script, updates and support, all in one server.</p>
+        <a class="btn primary" href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Join the Discord</a>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    © 2026 Henikem Hub. Not affiliated with Roblox Corporation or the developers of any game listed.
+    <span>© 2026 Henikem Hub</span>
+    <span>Not affiliated with Roblox Corporation or the developers of any game listed.</span>
   </div>
 </footer>
+
+<script>
+  // Datos del menú de muestra. "p: true" = solo Premium (en Free las funciones automáticas van bloqueadas).
+  const GAMES = [
+    { id: "spiked", name: "Spiked", sport: "Volleyball", feats: [
+      ["Auto Spike: aims at the open gap", true], ["Auto Precision and max jump", true], ["Auto Block", true],
+      ["Auto Dive", true], ["Free camera in the air", false], ["Infinite stamina", false], ["Auto Spin", true] ] },
+    { id: "bvl", name: "Beyond Volleyball League", short: "BVL", sport: "Volleyball", feats: [
+      ["Spike lines: see where spikes land", false], ["Auto receive with centered touch", true], ["Smart auto dive", true],
+      ["Zones and minimap", false], ["PowerSpy", false], ["Auto spike and auto glide", true], ["Infinite stamina", false] ] },
+    { id: "locked", name: "LOCKED:2", sport: "Football", feats: [
+      ["Ball prediction", false], ["Auto lift and auto flick", true], ["Auto steal and auto tackle", true],
+      ["Auto goalkeeper", true], ["Infinite stamina", false], ["Auto Spin", true] ] },
+    { id: "badminton", name: "untitled badminton game", short: "Badminton", sport: "Badminton", feats: [
+      ["Auto perfect hit with safe power", true], ["Auto move to the shuttle", true], ["Jump smash on high shuttles", true],
+      ["Auto aim away from the opponent", true], ["Human-like movement and camera", false], ["Infinite stamina", false] ] },
+  ];
+  const COURT = '<svg class="court" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><rect x="8" y="8" width="84" height="84" rx="4"/><line x1="50" y1="8" x2="50" y2="92"/><circle cx="50" cy="50" r="14"/></svg>';
+
+  let current = 0, tier = "free";
+  const $ = (s) => document.querySelector(s);
+  const menu = $("#menu"), tabs = $("#tabs"), list = $("#features"), toast = $("#toast");
+
+  // Pestañas y tarjetas de juegos
+  GAMES.forEach((g, i) => {
+    const t = document.createElement("button");
+    t.className = "tab"; t.type = "button"; t.role = "tab"; t.textContent = g.short || g.name;
+    t.addEventListener("click", () => pick(i));
+    tabs.appendChild(t);
+
+    const c = document.createElement("button");
+    c.className = "game"; c.type = "button";
+    c.innerHTML = `<div class="sport">${g.sport}</div><h3>${g.name}</h3><div class="count">${g.feats.length} features</div>${COURT}`;
+    c.addEventListener("click", () => { pick(i); openMenu(); document.getElementById("top").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+    $("#gameCards").appendChild(c);
+  });
+  tabs.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    pick((current + (e.key === "ArrowRight" ? 1 : GAMES.length - 1)) % GAMES.length);
+    tabs.children[current].focus();
+  });
+
+  function pick(i) {
+    current = i;
+    [...tabs.children].forEach((t, j) => { t.setAttribute("aria-selected", j === i); t.tabIndex = j === i ? 0 : -1; });
+    $("#gameName").textContent = GAMES[i].name;
+    $("#sportName").textContent = GAMES[i].sport;
+    render();
+  }
+
+  function render() {
+    list.innerHTML = "";
+    let shownOn = 0;
+    GAMES[current].feats.forEach(([name, premium]) => {
+      const locked = premium && tier === "free";
+      const li = document.createElement("li");
+      li.className = "feat" + (locked ? " locked" : "");
+      li.innerHTML = `<span><span class="name">${name}</span>${locked ? '<span class="lock">Premium</span>' : ""}</span>`;
+      const tg = document.createElement("button");
+      tg.className = "toggle"; tg.type = "button"; tg.role = "switch";
+      tg.setAttribute("aria-label", name);
+      tg.setAttribute("aria-checked", !locked && shownOn++ < 2 ? "true" : "false");
+      if (locked) { tg.addEventListener("click", () => say("Premium unlocks this feature")); tg.setAttribute("aria-disabled", "true"); }
+      else tg.addEventListener("click", () => {
+        const on = tg.getAttribute("aria-checked") !== "true";
+        tg.setAttribute("aria-checked", on);
+        say(name.split(":")[0] + (on ? " on" : " off"));
+      });
+      li.appendChild(tg); list.appendChild(li);
+    });
+    const free = GAMES[current].feats.filter(f => !f[1]).length;
+    $("#tierLabel").textContent = tier === "free"
+      ? `Free unlocks ${free} of ${GAMES[current].feats.length}`
+      : `Premium unlocks all ${GAMES[current].feats.length}`;
+  }
+
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    tier = b.dataset.tier;
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  }));
+
+  let tt;
+  function say(msg) { toast.textContent = msg; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("show"), 1400); }
+
+  // Tecla K: abre y cierra el menú, como dentro del juego
+  function setMenu(open) { menu.classList.remove("intro"); menu.classList.toggle("closed", !open); }
+  function openMenu() { setMenu(true); }
+  function toggleMenu() {
+    setMenu(menu.classList.contains("closed"));
+    const k = $("#kbtn"); k.classList.add("pressed"); setTimeout(() => k.classList.remove("pressed"), 120);
+  }
+  $("#kbtn").addEventListener("click", toggleMenu);
+  $("#reopen").addEventListener("click", openMenu);
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "k" || e.key === "K") && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) toggleMenu();
+  });
+
+  pick(0);
+</script>
 </body>
 </html>
