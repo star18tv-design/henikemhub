@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Henikem Hub — Script hub for sports games</title>
+<meta name="description" content="Henikem Hub: one script that detects your game and loads its hub. Auto hit, auto receive, auto spike, stamina and more.">
+<style>
+  /* BORRADOR v1 (2026-12-02). Precios decididos por el usuario: 10 €/mes y 24 € para siempre. Flujo: compra en la web -> clave Premium de JNKIE sin dueño -> canal redeem del Discord -> el bot manda el script por privado. Pagos: Sell.app (henikemhub.sell.app), PayPal. */
+  :root {
+    --bg: #0b0b10; --panel: #14141c; --line: #262633; --text: #e8e8f0; --muted: #9a9ab0;
+    --accent: #7c5cff; --accent2: #b59cff; --ok: #3ddc97;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header { position: sticky; top: 0; z-index: 10; background: rgba(11,11,16,.85);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font-weight: 800; letter-spacing: .5px; text-decoration: none; }
+  .logo span { color: var(--accent2); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 10px; font-weight: 700;
+    text-decoration: none; border: 1px solid var(--line); transition: transform .15s, background .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #6a48ff; }
+  .hero { padding: 90px 0 70px; text-align: center; }
+  .hero h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0 0 18px; }
+  .hero h1 em { font-style: normal; color: var(--accent2); }
+  .hero p { color: var(--muted); font-size: 19px; max-width: 640px; margin: 0 auto 30px; }
+  .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .pill { display: inline-block; font-size: 13px; color: var(--accent2); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 18px; }
+  section { padding: 60px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 30px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card h3 { margin: 0 0 4px; font-size: 19px; }
+  .card .tag { font-size: 12px; color: var(--muted); }
+  .card ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
+  .card li { margin: 3px 0; }
+  .soon { opacity: .6; }
+  .steps { counter-reset: s; }
+  .steps .card::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center;
+    width: 30px; height: 30px; border-radius: 50%; background: var(--accent); font-weight: 800; margin-bottom: 10px; }
+  pre { background: #0f0f16; border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto;
+    color: var(--accent2); font-size: 14px; }
+  .price { font-size: 34px; font-weight: 800; margin: 8px 0; }
+  .price small { font-size: 15px; color: var(--muted); font-weight: 400; }
+  .plan.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .plan ul { list-style: none; padding: 0; }
+  .plan li::before { content: "✓ "; color: var(--ok); }
+  .plan .btn { width: 100%; text-align: center; margin-top: 14px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) { nav a:not(.btn) { display: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">HENIKEM <span>HUB</span></a>
+    <nav>
+      <a href="#games">Games</a>
+      <a href="#how">How to use</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://discord.gg/qS8aygvYMb" style="margin-left:22px;padding:8px 16px">Discord</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <div class="pill">4 games supported · more coming</div>
+    <h1>One script.<br><em>Every game it supports.</em></h1>
+    <p>Run Henikem Hub once: it detects the game you are in and loads the right hub. Perfect hits, auto receive, smart spikes, infinite stamina and more.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#pricing">Get Premium</a>
+      <a class="btn" href="https://jnkie.com/get-key/henikemhub">Get a free key</a>
+    </div>
+  </div>
+
+  <section id="games">
+    <div class="wrap">
+      <h2>Supported games</h2>
+      <p class="sub">The hub picks the game for you. Press <b>K</b> to open or close the menu.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Spiked</h3><div class="tag">Volleyball</div>
+          <ul>
+            <li>Auto Spike: aims at the open gap, avoids blocks</li>
+            <li>Auto Precision and max jump</li>
+            <li>Auto Block and Auto Dive</li>
+            <li>Free camera in the air</li>
+            <li>Infinite stamina</li>
+            <li>Auto Spin (weapons, height, flow)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Beyond Volleyball League</h3><div class="tag">Volleyball</div>
+          <ul>
+            <li>Spike lines: see where every spike lands</li>
+            <li>Auto receive with centered touch</li>
+            <li>Smart auto dive</li>
+            <li>Zones and minimap</li>
+            <li>PowerSpy, auto spike and auto glide</li>
+            <li>Infinite stamina and hitbox view</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>LOCKED:2</h3><div class="tag">Football</div>
+          <ul>
+            <li>Ball prediction</li>
+            <li>Auto lift and auto flick</li>
+            <li>Auto steal and auto tackle</li>
+            <li>Auto goalkeeper</li>
+            <li>Infinite stamina</li>
+            <li>Auto Spin</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>untitled badminton game</h3><div class="tag">Badminton</div>
+          <ul>
+            <li>Auto perfect hit with safe power</li>
+            <li>Auto move to the shuttle</li>
+            <li>Jump smash on high shuttles</li>
+            <li>Auto aim away from the opponent</li>
+            <li>Human-like movement and camera</li>
+            <li>Infinite stamina</li>
+          </ul>
+        </div>
+        <div class="card soon">
+          <h3>Coming soon</h3><div class="tag">In development</div>
+          <ul>
+            <li>Project Slayers 2</li>
+            <li>Ragdoll Soccer</li>
+            <li>CVR: Retro</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How to use</h2>
+      <p class="sub">About a minute to start playing.</p>
+      <div class="grid steps">
+        <div class="card"><h3>Join the Discord</h3><p class="tag">Everything runs through our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord server</a>.</p></div>
+        <div class="card"><h3>Get your key</h3><p class="tag">Free: complete a short ad link. Premium: buy it here and your key arrives right after paying.</p></div>
+        <div class="card"><h3>Redeem it</h3><p class="tag">Use <b>redeem key</b> in the redeem channel. The bot sends you the script in a private message.</p></div>
+        <div class="card"><h3>Run it and press K</h3><p class="tag">Paste the script into your executor inside a supported game. K opens the menu.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <p class="sub">Start free. Go Premium for every feature and no ads.</p>
+      <div class="grid">
+        <div class="card plan">
+          <h3>Free</h3>
+          <div class="price">€0</div>
+          <ul>
+            <li>Key through an ad link</li>
+            <li>Key lasts 24 hours</li>
+            <li>Basic features in every game</li>
+            <li>Auto features locked</li>
+          </ul>
+          <a class="btn" href="https://jnkie.com/get-key/henikemhub">Get free key</a>
+        </div>
+        <div class="card plan best">
+          <h3>Monthly</h3>
+          <div class="price">€10 <small>/ month</small></div>
+          <ul><li>Every feature, every game</li><li>No ads, no daily key</li><li>Premium role on Discord</li><li>Updates included</li></ul>
+          <a class="btn primary" href="https://henikemhub.sell.app/product/premium-monthly" target="_blank" rel="noopener">Buy monthly</a>
+        </div>
+        <div class="card plan">
+          <h3>Lifetime</h3>
+          <div class="price">€24 <small>once</small></div>
+          <ul><li>Everything in Monthly</li><li>Every future game</li><li>Pay once, keep it forever</li></ul>
+          <a class="btn" href="https://henikemhub.sell.app/product/premium-lifetime" target="_blank" rel="noopener">Buy lifetime</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>FAQ</h2>
+      <details><summary>Which executors work?</summary><p>Henikem Hub works on any executor that can run standard Roblox scripts. <b>Warning:</b> Solara and Xeno are free and popular, but they are limited: some features may not work or may feel unstable on them.</p></details>
+      <details><summary>What do I get with Free vs Premium?</summary><p>Free unlocks the basic features of every game. Premium unlocks everything, including all auto features, with no ad link and no daily key.</p></details>
+      <details><summary>Can I get banned?</summary><p>Using scripts goes against Roblox's Terms of Use and any account can be banned. Use an alt account if you want to be safe. We are not responsible for bans.</p></details>
+      <details><summary>Can I share my key?</summary><p>No. Each key is tied to your Discord account; shared keys are reset.</p></details>
+      <details><summary>Refunds?</summary><p>Digital keys are delivered instantly, so sales are final. If something does not work, open a ticket on Discord.</p></details>
+      <details><summary>How do I get help?</summary><p>Join our <a href="https://discord.gg/qS8aygvYMb" target="_blank" rel="noopener">Discord</a> and open a ticket.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 Henikem Hub. Not affiliated with Roblox Corporation or the developers of any game listed.
+  </div>
+</footer>
+</body>
+</html>
