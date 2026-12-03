@@ -140,6 +140,14 @@
   .soon-row { margin-top: 18px; color: var(--muted); font-size: 15px; }
   .soon-row b { color: var(--text); font-weight: 600; }
 
+  /* Vídeos */
+  .videos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .video { margin: 0; border-radius: 16px; overflow: hidden; background: var(--surface); border: 2px solid var(--line); }
+  .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--deep); }
+  .video figcaption { padding: 12px 16px 14px; font: 700 16px/1.3 var(--display); }
+  .video figcaption span { display: block; margin-top: 4px; font: 500 14px var(--body); color: var(--muted); }
+  .channel-row { margin-top: 18px; color: var(--muted); font-size: 15px; }
+
   /* Pasos: sí es una secuencia, así que van numerados */
   .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: step;
     position: relative; }
@@ -196,7 +204,7 @@
 
   @media (max-width: 960px) {
     .hero { grid-template-columns: 1fr; padding: 56px 0 70px; gap: 40px; }
-    .games { grid-template-columns: repeat(2, 1fr); }
+    .games, .videos { grid-template-columns: repeat(2, 1fr); }
     .steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }
     .steps::before { display: none; }
     .billing { grid-template-columns: 1fr; max-width: 460px; }
@@ -204,7 +212,7 @@
   @media (max-width: 640px) {
     nav a:not(.btn) { display: none; }
     section { padding: 70px 0; }
-    .games, .steps { grid-template-columns: 1fr; }
+    .games, .steps, .videos { grid-template-columns: 1fr; }
     .menu-stage { min-height: 0; }
   }
 </style>
@@ -226,6 +234,7 @@
     <a class="logo" href="#top"><svg class="logo-mark" viewBox="136 110 240 292" aria-hidden="true"><path d="M136 110 L204 110 L204 222 L276 222 L254 290 L204 290 L204 402 L136 402 Z" fill="#eef0ff"/><path d="M308 110 L376 110 L376 402 L308 402 L308 290 L272 290 L294 222 L308 222 Z" fill="#ffd23f"/></svg>Henikem Hub</a>
     <nav aria-label="Main">
       <a href="#games">Games</a>
+      <a href="#showcases">Videos</a>
       <a href="#how">How to use</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
@@ -281,6 +290,36 @@
       <p class="sub">Click a game to see its features in the menu at the top.</p>
       <div class="games" id="gameCards"></div>
       <p class="soon-row">In development: <b>Project Slayers 2</b>, <b>Ragdoll Soccer</b> and <b>CVR: Retro</b>.</p>
+    </div>
+  </section>
+
+  <section id="showcases">
+    <div class="wrap">
+      <h2>See it in action</h2>
+      <p class="sub">Real gameplay with the hub running. Press K in game to open the same menu.</p>
+      <div class="videos">
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/N8JRwpX1x0U" title="Henikem Hub showcase: Beyond Volleyball League, Auto spike, auto receive and auto dive" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Beyond Volleyball League<span>Auto spike, auto receive and auto dive</span></figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/fy-TxGZqPK8" title="Henikem Hub showcase: Spiked, Auto Dive" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Spiked<span>Auto Dive</span></figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/OVlK7GECqiA" title="Henikem Hub showcase: Spiked, Full showcase" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>Spiked<span>Full showcase</span></figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/13NlWViD9GM" title="Henikem Hub showcase: untitled badminton game, Full showcase" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>untitled badminton game<span>Full showcase</span></figcaption>
+        </figure>
+        <figure class="video">
+          <iframe src="https://www.youtube-nocookie.com/embed/VMQzWGJq4LI" title="Henikem Hub showcase: LOCKED:2, Full showcase" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <figcaption>LOCKED:2<span>Full showcase</span></figcaption>
+        </figure>
+      </div>
+      <p class="channel-row">More on our <a href="https://www.youtube.com/channel/UChgDV0GWMt86SzWV55jgPEw" target="_blank" rel="noopener">YouTube channel</a>.</p>
     </div>
   </section>
 
